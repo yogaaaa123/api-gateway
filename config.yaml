@@ -1,0 +1,25 @@
+# Contoh konfigurasi API gateway.
+# Requests are routed to the upstream whose path prefix matches the longest.
+
+# Alamat listen gateway.
+listen: ":8080"
+
+# Route: path prefix -> upstream. `auth: true` mewajibkan header X-API-Key.
+routes:
+  - prefix: "/api/users"
+    upstream: "http://localhost:9001"
+    auth: true
+  - prefix: "/api/orders"
+    upstream: "http://localhost:9002"
+    auth: false
+
+# Kunci yang diterima di header X-API-Key untuk route dengan auth: true.
+api_keys:
+  - "demo-key-1"
+  - "demo-key-2"
+
+# Token bucket per client (key = API key, atau IP bila tanpa API key):
+# `burst` request boleh sekaligus, lalu diisi ulang `rps` request/detik.
+rate_limit:
+  rps: 10
+  burst: 20
