@@ -29,10 +29,10 @@ type RateLimit struct {
 
 // Config is the full gateway configuration.
 type Config struct {
-	Listen    string     `yaml:"listen"`
-	Routes    []Route    `yaml:"routes"`
-	APIKeys   []string   `yaml:"api_keys"`
-	RateLimit RateLimit  `yaml:"rate_limit"`
+	Listen    string    `yaml:"listen"`
+	Routes    []Route   `yaml:"routes"`
+	APIKeys   []string  `yaml:"api_keys"`
+	RateLimit RateLimit `yaml:"rate_limit"`
 }
 
 // Load reads, parses, validates, and defaults the YAML file at path.
