@@ -1,0 +1,18 @@
+# Binari hasil build (di root repo)
+/api-gateway
+/gateway
+/bin/
+
+# Test & coverage
+*.test
+*.out
+
+# Environment
+.env
+
+# OS
+.DS_Store
+
+# Editor
+.idea/
+.vscode/
