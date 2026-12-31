@@ -1,10 +1,12 @@
 package server
 
 import (
+	"bytes"
 	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -19,7 +21,12 @@ func discardLogger() *slog.Logger {
 // newGateway starts a test server for the given config and returns its URL.
 func newGateway(t *testing.T, cfg *config.Config) string {
 	t.Helper()
-	h, err := New(cfg, discardLogger())
+	return newGatewayWithLogger(t, cfg, discardLogger())
+}
+
+func newGatewayWithLogger(t *testing.T, cfg *config.Config, logger *slog.Logger) string {
+	t.Helper()
+	h, err := New(cfg, logger)
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
@@ -164,5 +171,24 @@ func TestGatewayPreservesIncomingRequestID(t *testing.T) {
 	defer resp.Body.Close()
 	if got := resp.Header.Get("X-Request-ID"); got != "client-id-123" {
 		t.Errorf("X-Request-ID = %q, want incoming client-id-123 preserved", got)
+	}
+}
+
+func TestHealthzLogCarriesRequestID(t *testing.T) {
+	// Regression: the healthz chain must have RequestID outermost so the
+	// logging middleware can read the ID from the request context.
+	var buf bytes.Buffer
+	cfg := &config.Config{Listen: "127.0.0.1:0"}
+	tsURL := newGatewayWithLogger(t, cfg, slog.New(slog.NewTextHandler(&buf, nil)))
+
+	resp, err := http.Get(tsURL + "/healthz")
+	if err != nil {
+		t.Fatalf("request: %v", err)
+	}
+	resp.Body.Close()
+
+	log := buf.String()
+	if !regexp.MustCompile(`request_id=\S+`).MatchString(log) || strings.Contains(log, `request_id=""`) {
+		t.Errorf("healthz log %q does not carry a request_id", log)
 	}
 }

@@ -34,7 +34,7 @@ func New(cfg *config.Config, logger *slog.Logger) (http.Handler, error) {
 	h = middleware.Logging(logger, h)
 	h = middleware.RequestID(h)
 
-	health := middleware.Logging(logger, middleware.RequestID(http.HandlerFunc(healthHandler)))
+	health := middleware.RequestID(middleware.Logging(logger, http.HandlerFunc(healthHandler)))
 
 	mux := http.NewServeMux()
 	mux.Handle("/healthz", health)
